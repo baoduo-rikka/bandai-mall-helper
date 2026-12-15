@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>万代微商城 · 全站监控</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">万</span>
+    <div class="brand-copy">
+      <div class="brand-line">
+        <h1>万代微商城 · 全站监控</h1>
+        <span class="brand-chip">全站看板</span>
+      </div>
+      <div class="sub" id="subline">正在连接…</div>
+    </div>
+  </div>
+  <div class="top-right">
+    <div class="live" id="live"><i></i><span id="live-text">未连接</span></div>
+  </div>
+</header>
+
+<section class="overview" id="stats" aria-label="状态概览">
+  <div class="stat s-total"><span class="stat-label">商品总数</span><b id="st-total">–</b></div>
+  <div class="stat s-stock"><span class="stat-label">有货</span><b id="st-stock" class="ok">–</b></div>
+  <div class="stat s-out"><span class="stat-label">缺货</span><b id="st-out" class="bad">–</b></div>
+  <div class="stat s-promo"><span class="stat-label">促销</span><b id="st-promo" class="hot">–</b></div>
+  <div class="stat s-units"><span class="stat-label">库存件数</span><b id="st-units">–</b></div>
+  <div class="stat s-rate"><span class="stat-label">刷新间隔</span><b id="st-rate">–</b></div>
+</section>
+
+<section class="desk-tools" aria-label="桌面助手">
+  <div class="desk-toolbar">
+    <div class="desk-brand">
+      <span class="desk-mark" aria-hidden="true">万</span>
+      <div class="desk-brand-copy">
+        <strong>万代预约助手</strong>
+        <span class="desk-muted" title="实时读取 · 到点提醒 · 到价自动下单（不自动付款）">实时读取 · 到点提醒 · 到价自动下单</span>
+      </div>
+    </div>
+    <div class="desk-actions">
+      <span id="watch-state" class="watch-state">关注扫描未连接</span>
+      <span id="account-state" class="account-state pending">正在检查登录态…</span>
+      <button id="btn-account-check" class="ghost" type="button">检查登录态</button>
+      <button id="btn-login-helper" class="ghost" type="button">打开微信登录助手</button>
+      <button id="btn-notify" class="ghost" type="button">开启桌面通知</button>
+      <button id="btn-stop-collector" class="ghost" type="button">停止采集</button>
+    </div>
+  </div>
+
+  <div class="reserve-box">
+    <div class="reserve-title">
+      <div class="reserve-heading">
+        <b>商品关注与预约</b>
+        <span class="reserve-help" title="保存后立即开始关注（最多10件，每件约30秒）；有库存时用首个满足数量/限购的可售规格试算默认优惠、运费和应付。截止时间起，若券后应付 ≤ 最高应付，就会用默认地址+默认优惠券自动创建待支付订单（不会自动付款）；不勾选时只提醒。付款请到微信小程序「我的订单」完成。">保存后即开始关注（最多 10 件 · 约 30 秒/件）；自动下单只创建待支付订单，不自动付款</span>
+      </div>
+      <span id="preset-count" class="preset-count">0 个预约</span>
+    </div>
+
+    <div id="reserve-state" class="reserve-state" data-state="idle" role="status" aria-live="polite">尚未预约 —— ① 搜索并点选商品 ② 填「最高券后应付」（含运费） ③ 勾「到价自动下单」 ④ 点保存预约</div>
+
+    <div class="reserve-form">
+      <div class="product-picker">
+        <div class="field-head">
+          <label class="field-label" for="reserve-product">搜索并选择商品</label>
+          <small id="selected-product">未选择商品</small>
+        </div>
+        <div class="picker-main">
+          <svg class="picker-icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14"/></svg>
+          <input id="reserve-product" type="search" placeholder="搜索商品名或输入商品 ID" autocomplete="off" spellcheck="false">
+          <div id="product-suggestions" class="product-suggestions" hidden></div>
+        </div>
+      </div>
+      <label class="field">
+        <span class="field-label">预约时间 <em>留空 = 立即</em></span>
+        <input id="reserve-at" type="datetime-local">
+      </label>
+      <label class="field">
+        <span class="field-label">最高券后应付 <em>含运费</em></span>
+        <span class="input-affix">
+          <i>¥</i>
+          <input id="reserve-max" type="number" min="0" step="0.01" placeholder="不限制">
+        </span>
+      </label>
+      <label class="field field-qty">
+        <span class="field-label">数量</span>
+        <span class="input-affix suffix">
+          <input id="reserve-qty" type="number" min="1" max="99" value="1">
+          <i>件</i>
+        </span>
+      </label>
+      <label class="auto-order" title="勾选后：预约时间起，库存满足且券后应付不高于最高应付时自动创建待支付订单（不会自动付款）">
+        <input id="reserve-auto" type="checkbox">
+        <span>到价自动下单</span>
+      </label>
+      <button id="btn-save-preset" class="primary" type="button">
+        <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+        保存预约
+      </button>
+    </div>
+
+    <div id="preset-list" class="preset-list"><div class="preset-empty">还没有预约。选择商品与时间后保存即可。</div></div>
+  </div>
+</section>
+
+<div class="toolbar" role="search" aria-label="筛选工具栏">
+  <div class="search">
+    <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14"/></svg>
+    <input id="q" type="search" placeholder="搜索商品名称 / ID（支持空格分词，如 高达 PB）" autocomplete="off" spellcheck="false">
+    <kbd>Ctrl K</kbd>
+  </div>
+
+  <select id="f-status" title="售卖状态" aria-label="售卖状态">
+    <option value="">全部状态</option>
+    <option value="可购买">可购买</option>
+    <option value="即将开售">即将开售</option>
+    <option value="无库存">无库存</option>
+    <option value="未销售">未销售</option>
+  </select>
+
+  <input id="f-min" class="num" type="number" placeholder="最低价" min="0" step="1" aria-label="最低价">
+  <input id="f-max" class="num" type="number" placeholder="最高价" min="0" step="1" aria-label="最高价">
+
+  <select id="f-time" title="按开售时间筛选" aria-label="按开售时间筛选">
+    <option value="">全部时间</option>
+    <option value="today">今天开售</option>
+    <option value="tomorrow">明天开售</option>
+    <option value="week">近 7 天开售</option>
+    <option value="month">本月开售</option>
+    <option value="future">还没开售</option>
+    <option value="past">已开售</option>
+    <option value="none">无开售时间</option>
+    <option value="custom">自定义区间…</option>
+  </select>
+  <span class="range" id="f-range" hidden>
+    <input id="f-from" class="num date" type="date" title="开售时间起" aria-label="开售时间起">
+    <i>~</i>
+    <input id="f-to" class="num date" type="date" title="开售时间止" aria-label="开售时间止">
+  </span>
+
+  <label class="chk"><input id="f-pb" type="checkbox"><span>只看 PB</span></label>
+  <label class="chk"><input id="f-instk" type="checkbox"><span>只看有货</span></label>
+  <label class="chk"><input id="f-promo" type="checkbox"><span>只看促销</span></label>
+  <label class="chk"><input id="f-chg" type="checkbox"><span>只看变化</span></label>
+  <label class="chk"><input id="f-new" type="checkbox"><span>只看上新</span></label>
+
+  <div class="spacer"></div>
+  <button id="btn-pause" class="ghost" type="button" title="暂停 / 继续 实时刷新（快捷键：空格）">⏸ 暂停</button>
+  <button id="btn-reset" class="ghost" type="button">重置</button>
+  <div class="hits" id="hits">0 / 0</div>
+</div>
+
+<main>
+  <div class="tablehead" role="row">
+    <div class="col c-id" data-sort="id">ID</div>
+    <div class="col c-name" data-sort="name">商品名称</div>
+    <div class="col c-price" data-sort="orig">标价</div>
+    <div class="col c-price" data-sort="promo">现价</div>
+    <div class="col c-stock" data-sort="stock">库存</div>
+    <div class="col c-lim" data-sort="limit">限购</div>
+    <div class="col c-tag" data-sort="tag">状态</div>
+    <div class="col c-time" data-sort="saleStart">开售时间</div>
+    <div class="col c-chg" data-sort="chg">变化</div>
+  </div>
+  <div class="viewport" id="viewport">
+    <div class="spacer-top" id="spacer-top"></div>
+    <div class="rows" id="rows"></div>
+    <div class="spacer-bot" id="spacer-bot"></div>
+  </div>
+  <div class="empty" id="empty" hidden>
+    <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h10"/></svg>
+    <span>没有匹配的商品</span>
+  </div>
+</main>
+
+<footer>
+  <div id="foot-left">数据来源：小程序官方接口 · 价格库存只读；勾选到价自动下单才创建待支付订单，不自动付款</div>
+  <div class="foot-right">Ctrl K 搜索 · 空格 暂停 · 点击行结算试算</div>
+  <div class="alerts" id="alerts"></div>
+</footer>
+
+<script src="/app.js"></script>
+<script src="/desktop.js"></script>
+</body>
+</html>
