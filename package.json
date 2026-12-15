@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "万代南梦宫官方微商城（微信小程序）本地监控 / 到价提醒 / 自动创建待支付订单桌面助手",
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "AGPL-3.0-only",
   "engines": {
     "node": ">=18"
   },
